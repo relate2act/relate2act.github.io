@@ -85,27 +85,37 @@ code { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.86em
 .hero { text-align: center; padding: 88px 0 56px; }
 
 .hero-title {
-  font-size: 2.85rem;
+  font-size: 3.25rem;
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.02em;
   margin-bottom: 20px;
 }
 
+.hero-title .name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+}
+
+.hero-icon {
+  width: 1.84em;
+  height: auto;
+}
+
 .hero-subtitle {
   display: block;
-  font-size: 1.5rem;
+  font-size: 1.7rem;
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--hero-text);
   margin-top: 10px;
 }
 
-.hero-authors { font-size: 1.125rem; color: var(--hero-text); max-width: 720px; margin: 0 auto 4px; }
+.hero-authors { font-size: 1.25rem; color: var(--hero-text); max-width: 720px; margin: 0 auto 4px; }
 .hero-authors a { color: var(--author-link); }
 
-.hero-affiliation { font-size: 0.95rem; color: var(--text-3); margin-bottom: 2px; }
-.hero-venue { font-size: 0.9rem; color: var(--text-3); margin-bottom: 28px; }
+.hero-affiliation { font-size: 1.0625rem; color: var(--text-3); margin-bottom: 28px; }
 
 .hero-buttons { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
 
@@ -122,6 +132,8 @@ code { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.86em
   background: var(--button-bg);
   transition: background 0.15s ease;
 }
+
+.hero-buttons .btn { font-size: 1.125rem; }
 
 .btn:hover { background: var(--button-hover); text-decoration: none; }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -349,8 +361,8 @@ footer {
 
 @media (max-width: 768px) {
   .hero { padding: 56px 0 40px; }
-  .hero-title { font-size: 2.2rem; }
-  .hero-subtitle { font-size: 1.2rem; }
+  .hero-title { font-size: 2.5rem; }
+  .hero-subtitle { font-size: 1.35rem; }
   section { padding: 44px 0; }
   .section-title { font-size: 1.35rem; }
   .abstract-text { text-align: left; }
@@ -358,7 +370,7 @@ footer {
 
 @media (max-width: 560px) {
   .container { padding: 0 16px; }
-  .hero-title { font-size: 1.9rem; }
+  .hero-title { font-size: 2.15rem; }
   table { font-size: 0.8rem; }
   thead th, tbody td { padding: 6px; }
 }

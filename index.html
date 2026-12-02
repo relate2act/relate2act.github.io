@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relate2Act: A Relationship-Conditioned Policy for Long-Horizon Manipulation</title>
+  <meta name="description" content="Relate2Act is a relationship-conditioned robot policy that tracks the active command and grounds its source and destination objects at every stage of long-horizon manipulation. Includes the RoboCasa-Relations benchmark and real-world UR5e results.">
+  <meta property="og:title" content="Relate2Act: A Relationship-Conditioned Policy for Long-Horizon Manipulation">
+  <meta property="og:description" content="Explicit source–relation–destination grounding for long-horizon robot manipulation.">
+  <meta property="og:image" content="public/images/teaser.jpg">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ════════ Hero ════════ -->
+  <header class="hero">
+    <div class="container">
+      <h1 class="hero-title">
+        <span class="name">Relate2Act</span>
+        <span class="hero-subtitle">A Relationship-Conditioned Policy for Long-Horizon Manipulation</span>
+      </h1>
+      <p class="hero-authors">
+        <a href="https://danielekpo.com" target="_blank" rel="noopener noreferrer">Daniel Ekpo</a>,
+        <a href="https://personal-website-omega-three-88.vercel.app" target="_blank" rel="noopener noreferrer">Pranav Puranik</a>,
+        <a href="https://prateksha.github.io/" target="_blank" rel="noopener noreferrer">Prateksha Udhayanan</a>,
+        <a href="https://learn2phoenix.github.io/" target="_blank" rel="noopener noreferrer">Anubhav Gupta</a>,
+        <a href="https://www.cs.umd.edu/~pulkit/" target="_blank" rel="noopener noreferrer">Pulkit Kumar</a>,
+        <a href="https://abhinavsh.info/" target="_blank" rel="noopener noreferrer">Abhinav Shrivastava</a>
+      </p>
+      <p class="hero-affiliation">University of Maryland, College Park</p>
+      <!-- TODO: venue once accepted -->
+      <p class="hero-venue">Preprint 2026</p>
+      <div class="hero-buttons">
+        <a class="btn" href="public/pdf/paper.pdf" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Paper
+        </a>
+        <a class="btn" href="https://arxiv.org/abs/2612.02433" target="_blank" rel="noopener noreferrer">
+          <i class="ai ai-arxiv"></i>
+          arXiv
+        </a>
+        <a class="btn" href="https://huggingface.co/datasets/daniekpo/Robocasa-Relations" target="_blank" rel="noopener noreferrer">
+          <span class="hugging-face-icon" aria-hidden="true">🤗</span>
+          Dataset
+        </a>
+        <!-- TODO: code link -->
+        <span class="btn disabled">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.387.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.73.083-.73 1.205.085 1.84 1.237 1.84 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.775.418-1.305.762-1.605-2.665-.3-5.467-1.332-5.467-5.93 0-1.31.468-2.382 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23a11.5 11.5 0 0 1 3.003-.404c1.02.005 2.047.138 3.006.404 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.838 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.605-.015 2.896-.015 3.286 0 .315.21.694.825.576C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          Code (coming soon)
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ════════ Overview Video ════════ -->
+  <section class="alt" id="overview">
+    <div class="container">
+      <h2 class="section-title">Overview</h2>
+      <div class="video-wrap">
+        <video controls preload="metadata" poster="public/videos/overview.jpg">
+          <source src="public/videos/overview.mp4" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ Abstract ════════ -->
+  <section>
+    <div class="container">
+      <h2 class="section-title">Abstract</h2>
+      <p class="abstract-text">
+        Imitation learning has enabled robot policies to perform diverse manipulation tasks from expert demonstrations. However, long-horizon tasks remain challenging because the policy must track task progress and reground the relevant objects as their roles change across stages. We introduce <strong>Relate2Act</strong>, a relationship-conditioned policy that explicitly predicts the active command and its source and destination objects. A relationship encoder estimates whether commanded relations hold and uses these estimates to track task progress and update object grounding during execution. The selected objects' geometry and requested relation then condition a diffusion action decoder. This enables sequential execution and generalization to novel combinations of familiar objects and relations. We introduce <strong>RoboCasa-Relations</strong> to evaluate these capabilities. Relate2Act achieves <strong>78.9%</strong> full-task success vs. 46.0% for 3D Diffuser Actor (3DDA). With simulator points, novel-combination success reaches <strong>47.4%</strong> vs. 12.1% for 3DDA. On real-world tasks, Relate2Act achieves <strong>81.0%</strong> success vs. 70.0% for 3DDA.
+      </p>
+    </div>
+  </section>
+
+  <!-- ════════ VLM planner ════════ -->
+  <section class="alt" id="planner">
+    <div class="container">
+      <h2 class="section-title">A VLM as High-Level Planner</h2>
+      <p class="prose">
+        The same object–relation conditioning can be exposed to a high-level vision-language planner. From the instruction and an annotated image of the scene, the planner supplies <code>execute(source, relation, destination)</code> requests. These selections replace the encoder's predictions for the request, while the decoder's grounding context is updated from the selected objects' geometry and robot state at each replan. The videos below are qualitative demonstrations of this interface; we do not report quantitative planner results.
+      </p>
+      <div class="gallery" id="g-planner"></div>
+      <p class="note">Screen recordings of the real-robot interface. The overlay marks the current source and destination; the panel lists the planned steps.</p>
+    </div>
+  </section>
+
+  <!-- ════════ Method ════════ -->
+  <section id="method">
+    <div class="container">
+      <h2 class="section-title">Method</h2>
+      <p class="prose">
+        Many manipulation commands name an object to move (the <span class="src">source</span>), a reference object (the <span class="dst">destination</span>), and the spatial relation between them: <em>put the bowl <strong>on</strong> the plate</em>. In a multi-step task the same object can change roles: the bowl is the source in step one and the destination in step two. Direct imitation policies learn this grounding implicitly from demonstrations. Relate2Act makes it explicit.
+      </p>
+      <div class="figure">
+        <img src="public/images/method.png" alt="Relate2Act architecture: a relationship encoder predicts the active command k and source and destination pointers s and d; an action decoder conditioned on their geometry, the relation, and robot state predicts action chunks with a diffusion head.">
+        <p class="figure-caption">
+          <strong>Relate2Act overview.</strong> The relationship encoder takes object-point and robot-state histories and an ordered command list, and predicts the active command index <em>k<sub>t</sub></em> and its source and destination object indices <em>s<sub>t</sub></em>, <em>d<sub>t</sub></em>. An action head conditioned on the selected objects' geometry predicts robot actions.
+        </p>
+      </div>
+      <p class="prose" style="margin-top:28px">
+        <strong>Relationship encoder.</strong> A transformer jointly encodes object-point trajectories, the ordered command list, and robot state. A predicate head estimates whether each commanded relation currently holds; these estimates feed a command head that picks the active command <em>k</em>. Source and destination heads, queried by the selected command, then point to the step-relevant objects <em>s</em> and <em>d</em>.
+      </p>
+      <p class="prose">
+        <strong>Relationship-conditioned action decoder.</strong> The relationship state <em>r<sub>t</sub> = (k, s, d)</em> selects what the decoder sees: the centroid and extent histories of the source and destination, the requested relation, and robot state. This compact grounding context conditions a diffusion U-Net through FiLM. After executing a prefix of each action chunk, the policy re-observes the scene and recomputes <em>r<sub>t</sub></em>, so object roles are updated as the task progresses.
+      </p>
+      <p class="prose">
+        <strong>Relationship supervision.</strong> In simulation, command and object-role labels come from recorded metadata. For real-world demonstrations, track-based recovery identifies the source from object motion and the destination from its placement and the requested relation, without manual per-frame annotation. Per-frame relation-status labels are derived by applying spatial predicates to object geometry.
+      </p>
+    </div>
+  </section>
+
+  <!-- ════════ Grounding ════════ -->
+  <section class="alt" id="grounding">
+    <div class="container">
+      <h2 class="section-title">Grounding Object Roles Across Stages</h2>
+      <p class="prose">
+        Real-robot rollouts on a UR5e with the encoder's predictions overlaid; the active command is shown at the top left. In <em>stack dishes</em>, the bowl is the source for the first command and the destination for the second. In <em>set breakfast</em>, the plate remains the destination while the source object and relation change.
+      </p>
+      <div class="legend"><span class="l-src">source object</span><span class="l-dst">destination object</span><span class="l-other">other objects</span></div>
+      <div class="gallery" id="g-grounding"></div>
+    </div>
+  </section>
+
+  <!-- ════════ Real-world tasks ════════ -->
+  <section id="real-world">
+    <div class="container">
+      <h2 class="section-title">Real-World Tasks</h2>
+      <p class="prose">
+        We evaluate on ten tasks on a UR5e arm, each with one to three subtasks. All methods are trained on the same 300 demonstrations and evaluated over 100 trials. Below is one successful Relate2Act rollout per task.
+      </p>
+      <div class="gallery-options">
+        <label class="toggle"><input type="checkbox" id="rw-tracked" checked> Show grounding overlay</label>
+      </div>
+      <div class="gallery" id="g-real"></div>
+      <p class="note">Videos play in real time. Success rates over all trials, including by task length, are reported in the Results section.</p>
+    </div>
+  </section>
+
+  <!-- ════════ Added objects ════════ -->
+  <section class="alt" id="added-objects">
+    <div class="container">
+      <h2 class="section-title">Generalization to Added Objects</h2>
+      <p class="prose">
+        We evaluate scenes that contain objects absent from the demonstrations of the task being performed. When the encoder selects the correct source and destination, Relate2Act's decoder continues to receive the correct grounding, preserving its task-relevant context as the surrounding object set changes. In each example, both policies start from the same scene.
+      </p>
+
+      <div class="gallery" id="g-added"></div>
+    </div>
+  </section>
+
+  <!-- ════════ Failure analysis ════════ -->
+  <section id="failures">
+    <div class="container">
+      <h2 class="section-title">Failure Analysis</h2>
+      <p class="prose">
+        Because the active command, source, and destination are explicit outputs, the overlay shows what the encoder predicted when a rollout failed. In our simulation analysis (Section 7.5 of the paper), an encoder error preceded most repeated failures, most often an incorrect active command. The real-world rollouts below show examples of grounding, progress-estimation, and grasping failures.
+      </p>
+      <div class="gallery" id="g-fail"></div>
+    </div>
+  </section>
+
+  <!-- ════════ RoboCasa-Relations ════════ -->
+  <section class="alt" id="benchmark">
+    <div class="container">
+      <h2 class="section-title">Simulation</h2>
+      <h3 class="subsection-title" style="margin-top:0">RoboCasa-Relations benchmark</h3>
+      <p class="prose">
+        <a href="https://huggingface.co/datasets/daniekpo/Robocasa-Relations">Hugging Face dataset</a> ·
+        <a href="https://github.com/relate2act/robocasa_relations">Benchmark code</a> ·
+        <a href="https://relate2act.github.io/robocasa_relations/">Documentation</a>
+      </p>
+      <p class="prose">
+        Built on RoboCasa kitchens, <strong>RoboCasa-Relations</strong> has 55 base tasks with one to four ordered subtasks over six spatial relations. Tasks share objects, place several objects relative to the same destination, and manipulate the same object more than once, so a policy must follow command progress to know the next spatial goal. Evaluation separates three capabilities: <strong>trained tasks</strong> in new placements, <strong>held-out command orders</strong>, and <strong>novel combinations</strong> of familiar objects and relations that never appear together in training.
+      </p>
+      <div class="figure">
+        <img src="public/images/robocasa_relations.jpg" alt="RoboCasa-Relations examples: a three-step place setting, scenes with and without distractors, trained versus novel commands, and kitchen layout and style variations.">
+        <p class="figure-caption"><strong>RoboCasa-Relations.</strong> Top: a three-subtask place setting. Middle: distractor variants and a trained vs. novel command. Bottom: kitchen layout and style variation.</p>
+      </div>
+
+      <h3 class="subsection-title">Simulation rollouts</h3>
+      <div class="tabs" id="sim-tabs" role="tablist">
+        <button class="tab" role="tab" data-panel="sim-comp" aria-selected="true">Novel combinations</button>
+        <button class="tab" role="tab" data-panel="sim-reorder" aria-selected="false">Held-out orders</button>
+        <button class="tab" role="tab" data-panel="sim-main" aria-selected="false">Trained tasks</button>
+        <button class="tab" role="tab" data-panel="sim-atomic" aria-selected="false">RoboCasa-Atomic</button>
+        <button class="tab" role="tab" data-panel="sim-libero" aria-selected="false">LIBERO</button>
+      </div>
+      <div class="panel" id="sim-comp">
+        <p class="prose">Each test replaces one demonstrated command with a source–relation–destination triple absent from training, while each element of the triple is familiar. Left: the trained task. Right: the test task, with the novel command highlighted.</p>
+        <div class="gallery" id="g-sim-comp"></div>
+      </div>
+      <div class="panel" id="sim-reorder" hidden>
+        <p class="prose">The same commands in an order not seen during training. Left: a demonstrated order. Right: the held-out order.</p>
+        <div class="gallery" id="g-sim-reorder"></div>
+      </div>
+      <div class="panel" id="sim-main" hidden>
+        <p class="prose">Trained tasks from new object placements.</p>
+        <div class="gallery" id="g-sim-main"></div>
+      </div>
+      <div class="panel" id="sim-atomic" hidden>
+        <p class="prose">RoboCasa-Atomic tasks that operate articulated parts such as doors, drawers, and appliance buttons.</p>
+        <div class="gallery" id="g-sim-atomic"></div>
+      </div>
+      <div class="panel" id="sim-libero" hidden>
+        <p class="prose">Spatial disambiguation in LIBERO-Spatial and sequential manipulation in LIBERO-10, with tracked object points.</p>
+        <div class="gallery" id="g-sim-libero"></div>
+      </div>
+      <p class="note">RoboCasa-Relations videos play at about 6× real time; RoboCasa-Atomic and LIBERO videos play at 2×. Each video is one successful rollout, re-run under the evaluation protocol.</p>
+    </div>
+  </section>
+
+  <!-- ════════ Results ════════ -->
+  <section id="results">
+    <div class="container">
+      <h2 class="section-title">Results</h2>
+
+      <div class="table-wrap">
+        <p class="table-caption">Manipulation success across benchmarks <span>&mdash; full-task success (%). Trk / Sim: tracked / simulator object points. Real world: % of 100 trials.</span></p>
+        <table>
+          <thead>
+            <tr class="group">
+              <th rowspan="2">Method</th>
+              <th colspan="2">RoboCasa-Relations</th>
+              <th colspan="2">LIBERO-Spatial</th>
+              <th colspan="2">LIBERO-10</th>
+              <th colspan="2">RoboCasa-Atomic</th>
+              <th>Real</th>
+            </tr>
+            <tr><th>Trk</th><th>Sim</th><th>Trk</th><th>Sim</th><th>Trk</th><th>Sim</th><th>Trk</th><th>Sim</th><th>All</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>ACT</td><td>5.1</td><td>10.7</td><td>80.7</td><td>95.6</td><td>58.2</td><td>64.4</td><td>27.9</td><td>28.8</td><td>20.0</td></tr>
+            <tr><td>BAKU</td><td>10.9</td><td>13.5</td><td>73.3</td><td>76.5</td><td>37.5</td><td>49.2</td><td>32.9</td><td>31.6</td><td>&mdash;</td></tr>
+            <tr><td>DP</td><td>26.5</td><td>28.9</td><td>81.1</td><td>83.7</td><td>53.5</td><td>62.9</td><td>35.3</td><td>35.5</td><td>18.0</td></tr>
+            <tr><td>DP3</td><td>10.3</td><td>16.7</td><td class="second">88.3</td><td class="second">96.4</td><td class="second">68.2</td><td class="second">77.4</td><td class="second">42.6</td><td>43.2</td><td>14.0</td></tr>
+            <tr><td>MT-ACT</td><td>43.2</td><td class="second">54.7</td><td>83.2</td><td>87.6</td><td>54.1</td><td>56.6</td><td>34.3</td><td>37.5</td><td>38.0</td></tr>
+            <tr><td>3D Diffuser Actor</td><td class="second">46.0</td><td>42.0</td><td>53.4</td><td>62.0</td><td>33.1</td><td>41.0</td><td>39.8</td><td class="second">48.4</td><td class="second">70.0&dagger;</td></tr>
+            <tr class="ours"><td>Relate2Act</td><td class="best">78.9</td><td class="best">88.2</td><td class="best">92.9</td><td class="best">96.8</td><td class="best">85.1</td><td class="best">90.5</td><td class="best">49.2</td><td class="best">56.6</td><td class="best">81.0</td></tr>
+          </tbody>
+        </table>
+        <p class="table-note">Best in bold, second-best underlined. Simulation entries average across training seeds. &dagger; 3D Diffuser Actor keeps its native RGB-D frontend in the real world to preserve its pretrained CLIP features.</p>
+      </div>
+
+      <div class="ablation-grid">
+        <div class="table-wrap">
+          <p class="table-caption">Generalization on RoboCasa-Relations</p>
+          <table>
+            <thead><tr><th>Method</th><th>Held-out</th><th>Novel</th></tr></thead>
+            <tbody>
+              <tr><td>ACT</td><td>0.2</td><td>1.9</td></tr>
+              <tr><td>BAKU</td><td>0.0</td><td>1.4</td></tr>
+              <tr><td>DP</td><td>0.3</td><td>1.6</td></tr>
+              <tr><td>DP3</td><td>0.1</td><td>2.1</td></tr>
+              <tr><td>MT-ACT</td><td>1.9</td><td>5.9</td></tr>
+              <tr><td>3D Diffuser Actor</td><td>1.2</td><td>12.1</td></tr>
+              <tr class="ours"><td>Relate2Act</td><td class="best">41.7</td><td class="best">47.4</td></tr>
+            </tbody>
+          </table>
+          <p class="table-note">Full-task success (%) on held-out command orders and novel object–relation combinations, simulator points, 5 seeds. Each seed contributes 406 held-out-order and 160 novel-combination trials. With tracked points (3 seeds), Relate2Act reaches 29.4% and 37.7%.</p>
+        </div>
+        <div class="table-wrap">
+          <p class="table-caption">Decoder and training ablations</p>
+          <table>
+            <thead><tr><th>Variant</th><th>Trained</th><th>Held-out</th><th>Novel</th></tr></thead>
+            <tbody>
+              <tr><td>ACT baseline</td><td>10.7</td><td>0.2</td><td>1.9</td></tr>
+              <tr><td>ACT decoder</td><td>66.0</td><td>13.7</td><td>27.9</td></tr>
+              <tr class="ours"><td>Relate2Act</td><td>88.2</td><td>41.7</td><td class="best">47.4</td></tr>
+              <tr><td>Soft selection</td><td>89.1</td><td class="best">43.0</td><td>45.9</td></tr>
+              <tr><td>Joint training</td><td class="best">90.3</td><td>38.6</td><td>39.5</td></tr>
+              <tr><td>Concatenation</td><td>89.5</td><td>42.6</td><td>45.4</td></tr>
+              <tr><td>All objects + flags</td><td>81.1</td><td>27.0</td><td>34.6</td></tr>
+            </tbody>
+          </table>
+          <p class="table-note">Full-task success (%) on trained tasks, held-out orders, and novel combinations, simulator points, 5 seeds. <em>All objects + flags</em> conditions the decoder on every object's geometry with source/destination flags rather than on the selected pair alone.</p>
+        </div>
+      </div>
+
+      <div class="plot-row">
+        <figure class="plot">
+          <a href="public/images/real_world_command_count_pk.png" target="_blank" rel="noopener" title="Open full size"><img src="public/images/real_world_command_count_pk.png" alt="Real-world task completion by number of subtasks: Relate2Act 63.3% vs 3D Diffuser Actor 23.3% on three-subtask tasks."></a>
+          <figcaption>
+            <strong>Task length (real world).</strong> Relate2Act and 3D Diffuser Actor perform similarly on one- and two-subtask tasks (92.5% vs. 95.0%; 83.3% each). On three-subtask tasks, Relate2Act reaches 63.3% vs. 23.3%, a 40-point advantage that raises overall real-world success to 81% vs. 70%. Shading shows the sample standard deviation across tasks in each group.
+          </figcaption>
+        </figure>
+        <figure class="plot">
+          <a href="public/images/distractor_robustness_pk.png" target="_blank" rel="noopener" title="Open full size"><img src="public/images/distractor_robustness_pk.png" alt="Cup-on-plate success versus number of added objects (0–3) for Relate2Act, 3D Diffuser Actor, MT-ACT and ACT."></a>
+          <figcaption>
+            <strong>Added objects (real world).</strong> Cup-on-plate success over ten trials per condition. Across the 30 added-object trials, Relate2Act succeeds in 90%, matching its success without added objects, while 3D Diffuser Actor falls from 80% to 30%. The zero-object condition uses the original evaluation trials.
+          </figcaption>
+        </figure>
+        <figure class="plot">
+          <a href="public/images/policy_budget_pk.png" target="_blank" rel="noopener" title="Open full size"><img src="public/images/policy_budget_pk.png" alt="Full-task success versus policy updates from 50k to 300k: Relate2Act reaches 74% at 50k; the best baseline, MT-ACT, reaches 59% at 300k."></a>
+          <figcaption>
+            <strong>Training budget (RoboCasa-Relations).</strong> After 50k policy updates, Relate2Act reaches 74.0% full-task success, higher than every baseline after 300k updates (best: MT-ACT, 59.1%). Mean trained-task success across three seeds with simulator points; shading spans one standard deviation. Policy updates exclude the frozen encoder's pretraining.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ Citation ════════ -->
+  <section class="alt">
+    <div class="container">
+      <h2 class="section-title">Citation</h2>
+      <pre class="citation-block">@misc{ekpo2026relate2act,
+  title={Relate2Act: A Relationship-Conditioned Policy for Long-Horizon Manipulation},
+  author={Daniel Ekpo and Pranav Puranik and Prateksha Udhayanan and Anubhav Gupta and Pulkit Kumar and Abhinav Shrivastava},
+  year={2026},
+  eprint={2612.02433},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2612.02433},
+}</pre>
+    </div>
+  </section>
+
+  <!-- ════════ Acknowledgments ════════ -->
+  <section>
+    <div class="container">
+      <h2 class="section-title">Acknowledgments</h2>
+      <p class="prose small">
+        This work was partially supported by NSF CAREER Award #2238769, an AIM Seed Grant, and Directed Funding from Apple to AS. The U.S. Government is authorized to reproduce and distribute reprints for Governmental purposes notwithstanding any copyright annotation thereon. The views and conclusions contained herein are those of the authors and should not be interpreted as necessarily representing the official policies or endorsements, either expressed or implied, of NSF or the U.S. Government. The authors wish to thank Ruoshi Liu and Mara Levy for helpful discussions.
+      </p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      Relate2Act &copy; 2026 &middot; University of Maryland, College Park
+    </div>
+  </footer>
+
+  <script src="public/videos/real/index.js"></script>
+  <script>
+  (function () {
+    const jpg = (s) => s.replace(/\.mp4$/, '.jpg');
+    const cmdList = (cmds, novel) =>
+      '<ol class="cmds">' + cmds.map((c, i) => `<li${i === novel ? ' class="novel"' : ''}>${c}</li>`).join('') + '</ol>';
+    const ok = '<span class="badge ok">success</span>';
+    const fail = '<span class="badge fail">failure</span>';
+
+    // ── Gallery: main viewer (one video, or a side-by-side pair) + thumbnail strip ──
+    // item = { title, meta, body, thumb, videos: [{ src, label, body }] | () => [...] }
+    function Gallery(el, items, opts = {}) {
+      const pair = !!opts.pair;
+      el.classList.add(pair ? 'is-pair' : 'is-single');
+      if (opts.wide) el.classList.add('is-wide');
+      el.innerHTML = `
+        <div class="g-stage"></div>
+        <div class="g-caption"><div><div class="g-title"></div><div class="g-body"></div></div><div class="g-count"></div></div>
+        <div class="g-nav">
+          <button type="button" class="g-arrow" data-dir="-1" aria-label="Previous">&#8249;</button>
+          <div class="g-strip" role="tablist"></div>
+          <button type="button" class="g-arrow" data-dir="1" aria-label="Next">&#8250;</button>
+        </div>`;
+      const stage = el.querySelector('.g-stage');
+      const strip = el.querySelector('.g-strip');
+      const [prev, next] = el.querySelectorAll('.g-arrow');
+      const n = pair ? 2 : 1;
+      const views = [];
+      for (let i = 0; i < n; i++) {
+        const f = document.createElement('figure');
+        f.className = 'g-view';
+        f.innerHTML = `<video muted loop playsinline controls preload="none"></video>` + (pair ? '<figcaption class="g-label"></figcaption>' : '');
+        stage.appendChild(f);
+        views.push(f);
+      }
+      const thumbs = items.map((it, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'g-thumb'; b.setAttribute('role', 'tab');
+        b.innerHTML = `<img src="${it.thumb}" alt="" loading="lazy"><span class="t-title">${it.thumbTitle || it.title}</span>` +
+          (it.meta ? `<span class="t-meta">${it.meta}</span>` : '');
+        b.addEventListener('click', () => select(i, true));
+        strip.appendChild(b);
+        return b;
+      });
+      let cur = 0, visible = false;
+      const vids = () => views.map((f) => f.querySelector('video'));
+      function play() { vids().forEach((v) => { v.currentTime = 0; v.play().catch(() => {}); }); }
+      function select(i, user) {
+        cur = Math.max(0, Math.min(items.length - 1, i));
+        const it = items[cur];
+        const list = typeof it.videos === 'function' ? it.videos() : it.videos;
+        views.forEach((f, k) => {
+          const v = f.querySelector('video'), d = list[k];
+          v.poster = d.poster || jpg(d.src); v.src = d.src;
+          const lab = f.querySelector('.g-label');
+          if (lab) lab.innerHTML = `<div class="title">${d.label || ''}</div>${d.body || ''}`;
+        });
+        el.querySelector('.g-title').innerHTML = it.title;
+        el.querySelector('.g-body').innerHTML = it.body || '';
+        el.querySelector('.g-count').textContent = items.length > 1 ? `${cur + 1} / ${items.length}` : '';
+        thumbs.forEach((t, k) => t.setAttribute('aria-selected', k === cur));
+        prev.disabled = cur === 0; next.disabled = cur === items.length - 1;
+        const t = thumbs[cur];
+        strip.scrollTo({ left: t.offsetLeft - (strip.clientWidth - t.offsetWidth) / 2, behavior: user ? 'smooth' : 'auto' });
+        if (visible || user) play();
+      }
+      prev.addEventListener('click', () => select(cur - 1, true));
+      next.addEventListener('click', () => select(cur + 1, true));
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') { select(cur - 1, true); e.preventDefault(); }
+        if (e.key === 'ArrowRight') { select(cur + 1, true); e.preventDefault(); }
+      });
+      if (items.length < 2) el.querySelector('.g-nav').hidden = true;
+      // Autoplay while the viewer is on screen.
+      new IntersectionObserver(([e]) => {
+        visible = e.isIntersecting;
+        vids().forEach((v) => (visible ? v.play().catch(() => {}) : v.pause()));
+      }, { threshold: 0.35 }).observe(stage);
+      select(0, false);
+      return { refresh: () => select(cur, true) };
+    }
+
+    // ── VLM planner ──
+    const PV = 'public/videos/planner/';
+    Gallery(document.getElementById('g-planner'), [
+      ['complex_fruit_packing', 'Sorting by attribute', 'Put the red fruits in the plate and the pitted fruits in the bowl.'],
+      ['complex_command_swap_objects', 'Swapping contents', 'Exchange the contents of the plates and put the plum in the plate with less fruits.'],
+      ['strawberry_in_bowl_user_change_mid_execution', 'Revising the request mid-motion', 'Put the strawberry in the bowl.&rdquo; &hellip; &ldquo;Actually, put it in the plate instead.'],
+    ].map(([id, title, q]) => ({
+      title, thumb: PV + id + '.jpg', body: `<div class="quote">&ldquo;${q}&rdquo;</div>`,
+      videos: [{ src: PV + id + '.mp4' }],
+    })), { wide: true });
+
+    // ── Grounding object roles ──
+    const GV = 'public/videos/grounding/';
+    Gallery(document.getElementById('g-grounding'), [
+      ['stack_dishes_two_step_tracked', 'Stack dishes', ['bowl on plate', 'orange in bowl']],
+      ['pack_fruit_three_step_tracked', 'Pack fruit', ['orange on plate', 'strawberry on plate', 'plum on plate']],
+      ['set_breakfast_three_step_tracked', 'Set breakfast', ['banana left of plate', 'cup in front of plate', 'apple on plate']],
+    ].map(([id, title, cmds]) => ({
+      title, meta: cmds.length + ' subtasks', thumb: GV + id + '.jpg', body: cmdList(cmds),
+      videos: [{ src: GV + id + '.mp4' }],
+    })));
+
+    // ── Real-world tasks (Relate2Act only) ──
+    const TASK_NAMES = {
+      apple_on_plate: 'Apple on plate', orange_on_plate: 'Orange on plate', peach_in_bowl: 'Peach in bowl',
+      cup_on_plate: 'Cup on plate', fruit_in_plate: 'Fruit on plate', pack_breakfast: 'Pack breakfast',
+      stack_dishes: 'Stack dishes', pack_fruit: 'Pack fruit', pack_basket: 'Pack basket', set_breakfast: 'Set breakfast',
+    };
+    const tracked = document.getElementById('rw-tracked');
+    const subtasks = (k) => (k === 1 ? '1 subtask' : k + ' subtasks');
+    const real = Gallery(document.getElementById('g-real'),
+      (window.REAL_WORLD || []).slice().sort((x, y) => x.commands.length - y.commands.length).map((d) => ({
+        title: TASK_NAMES[d.task] || d.task, meta: subtasks(d.commands.length), thumb: jpg(d.clean), body: cmdList(d.commands),
+        videos: () => [{ src: tracked.checked ? d.tracked : d.clean }],
+      })));
+    tracked.addEventListener('change', real.refresh);
+
+    // ── Added objects: Relate2Act vs. 3D Diffuser Actor on the same scene ──
+    const AV = 'public/videos/added_objects/';
+    Gallery(document.getElementById('g-added'), [
+      { id: 'stack_dishes', title: 'Stack dishes', meta: '2 subtasks',
+        body: '<em>Put the bowl on the green plate, then put the orange in the bowl.</em> The scene includes objects not seen in demonstrations for this task. After the first command, the bowl changes role from source to destination. In this rollout, 3D Diffuser Actor times out without completing the task.' },
+      { id: 'cup_on_plate', title: 'Cup on plate', meta: '1 subtask',
+        body: '<em>Put the cup on the plate,</em> with one to three added objects that appear in other training tasks but never in the cup-on-plate demonstrations. Across 30 added-object trials, Relate2Act succeeds in 90%, matching its success without added objects, while 3D Diffuser Actor falls from 80% to 30%.' },
+    ].map((it) => ({
+      ...it, thumb: AV + it.id + '_relate2act.jpg',
+      videos: [{ src: AV + it.id + '_relate2act.mp4', label: 'Relate2Act ' + ok },
+               { src: AV + it.id + '_3dda.mp4', label: '3D Diffuser Actor ' + fail }],
+    })), { pair: true });
+
+    // ── Failure analysis ──
+    const FV = 'public/videos/failures/';
+    Gallery(document.getElementById('g-fail'), [
+      { src: FV + 'pack_breakfast_layout_09.mp4', title: 'Grasp failure', meta: 'Pack breakfast',
+        body: '<em>Orange in bowl, then banana on plate.</em> The gripper fails to secure the orange, so the first command is never completed.' },
+      { src: FV + 'fruit_in_plate_layout_08.mp4', title: 'Slow task-progress update', meta: 'Fruit on plate',
+        body: '<em>Peach on plate, then apple on plate.</em> The peach is placed, but the encoder does not advance to the apple quickly enough and the rollout runs out of time.' },
+      { src: FV + 'apple_on_plate_layout_08.mp4', title: 'Incorrect destination', meta: 'Apple on plate',
+        body: '<em>Apple on plate.</em> The encoder places the destination on the apple itself rather than on the plate, so the decoder has no valid placement target.' },
+      { src: GV + 'interesting-failure-case-flip-flop.mp4', title: 'Recovered destination error', meta: 'Pack breakfast &middot; success',
+        body: 'The encoder misidentifies the destination several times and the decoder moves back and forth before the task ultimately succeeds.' },
+    ].map((it) => ({ ...it, thumb: jpg(it.src), videos: [{ src: it.src }] })));
+
+    // ── Simulation (RoboCasa-Relations / Atomic) ──
+    const S = 'public/videos/sim/';
+    const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+    Gallery(document.getElementById('g-sim-comp'), [
+      ['01_lemon_corn_in_pot', ['lemon in pot', 'corn in pot'], '01_can_in_pot', ['can in pot', 'corn in pot'], 0],
+      ['02_can_weigh_and_move_right', ['can on digital scale', 'can right of digital scale'], '02_can_on_then_left_of_scale', ['can on digital scale', 'can left of digital scale'], 1],
+      ['03_apple_place_setting', ['apple on plate', 'boxed drink left of plate', 'can right of plate'], '03_boxed_drink_right_of_plate', ['apple on plate', 'boxed drink right of plate', 'can right of plate'], 1],
+      ['04_cooking_prep', ['potato in pot', 'corn left of pot', 'lemon right of pot'], '04_lemon_left_of_pot', ['potato in pot', 'corn left of pot', 'lemon left of pot'], 2],
+      ['05_mango_on_plate', ['mango on plate'], '05_potato_on_plate', ['potato on plate'], 0],
+    ].map(([ref, refCmds, test, testCmds, k]) => ({
+      title: cap(testCmds[k]), meta: 'novel command', thumb: `${S}composition/${test}.jpg`,
+      videos: [{ src: `${S}composition/reference/${ref}.mp4`, label: 'Trained task', body: cmdList(refCmds) },
+               { src: `${S}composition/${test}.mp4`, label: 'Novel combination', body: cmdList(testCmds, k) }],
+    })), { pair: true });
+
+    Gallery(document.getElementById('g-sim-reorder'), [
+      ['01_apple_place_setting', 'Place setting', ['apple on plate', 'boxed drink left of plate', 'can right of plate'], ['boxed drink left of plate', 'apple on plate', 'can right of plate']],
+      ['02_ketchup_onion', 'Ketchup and onion', ['ketchup on digital scale', 'onion in pot'], ['onion in pot', 'ketchup on digital scale']],
+      ['03_fruit_in_bowl', 'Fruit in bowl', ['avocado in bowl', 'peach in bowl', 'pear in bowl'], ['peach in bowl', 'pear in bowl', 'avocado in bowl']],
+      ['04_potatoes_cutting_board', 'Potatoes on cutting board', ['potato on cutting board', 'sweet potato on cutting board'], ['sweet potato on cutting board', 'potato on cutting board']],
+    ].map(([id, title, orig, held]) => ({
+      title, meta: subtasks(orig.length), thumb: `${S}reorder/heldout/${id}.jpg`,
+      videos: [{ src: `${S}reorder/original/${id}.mp4`, label: 'Demonstrated order', body: cmdList(orig) },
+               { src: `${S}reorder/heldout/${id}.mp4`, label: 'Held-out order', body: cmdList(held) }],
+    })), { pair: true });
+
+    Gallery(document.getElementById('g-sim-main'), [
+      ['01_potato_in_pot', ['potato in pot']],
+      ['02_mango_on_plate', ['mango on plate']],
+      ['03_mustard_behind_teapot', ['mustard behind teapot']],
+      ['04_can_in_front_of_mug', ['can in front of mug']],
+      ['05_drink_front_can_right_jug', ['boxed drink in front of jug', 'can right of jug']],
+    ].map(([id, cmds]) => ({
+      title: cap(cmds[0]) + (cmds.length > 1 ? ', &hellip;' : ''), meta: subtasks(cmds.length),
+      thumb: `${S}main_tasks/${id}.jpg`, body: cmdList(cmds), videos: [{ src: `${S}main_tasks/${id}.mp4` }],
+    })));
+
+    Gallery(document.getElementById('g-sim-atomic'), [
+      ['CloseDrawer_scene1_trial00', 'Close drawer', 'close the left drawer'],
+      ['CloseSingleDoor_scene0_trial00', 'Close single door', 'close the microwave door'],
+      ['OpenDoubleDoor_scene3_trial01', 'Open double door', 'open the cabinet doors'],
+      ['TurnOnMicrowave_scene2_trial00', 'Turn on microwave', 'press the start button on the microwave'],
+      ['TurnOnSinkFaucet_scene3_trial00', 'Turn on sink faucet', 'turn on the sink faucet'],
+      ['TurnOnStove_scene3_trial01', 'Turn on stove', 'turn on the front right burner of the stove'],
+      ['CoffeePressButton_scene3_trial00', 'Coffee press button', 'press the button on the coffee machine to serve coffee'],
+    ].map(([id, title, instr]) => ({
+      title, thumb: `${S}atomic/${id}.jpg`, body: `<div class="quote">&ldquo;${cap(instr)}.&rdquo;</div>`,
+      videos: [{ src: `${S}atomic/${id}.mp4` }],
+    })));
+
+    Gallery(document.getElementById('g-sim-libero'), [
+      ['pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabin', 'LIBERO-Spatial', 'Pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate'],
+      ['STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_back_compa', 'LIBERO-10', 'Pick up the book and place it in the back compartment of the caddy'],
+      ['KITCHEN_SCENE3_turn_on_the_stove_and_put_the_moka_pot_on_it', 'LIBERO-10', 'Turn on the stove and put the moka pot on it'],
+      ['KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_th', 'LIBERO-10', 'Put the black bowl in the bottom drawer of the cabinet and close it'],
+      ['LIVING_ROOM_SCENE1_put_both_the_alphabet_soup_and_the_cream_', 'LIBERO-10', 'Put both the alphabet soup and the cream cheese box in the basket'],
+    ].map(([id, suite, instr]) => ({
+      title: `&ldquo;${instr}.&rdquo;`, meta: suite,
+      thumbTitle: instr.length > 38 ? instr.slice(0, 36).replace(/\s+\S*$/, '') + ' &hellip;' : instr,
+      thumb: `${S}libero/${id}.jpg`, body: suite,
+      videos: [{ src: `${S}libero/${id}.mp4` }],
+    })));
+
+    // ── Simulation tabs ──
+    document.querySelectorAll('#sim-tabs .tab').forEach((t) => t.addEventListener('click', () => {
+      document.querySelectorAll('#sim-tabs .tab').forEach((x) => {
+        const on = x === t;
+        x.setAttribute('aria-selected', on);
+        document.getElementById(x.dataset.panel).hidden = !on;
+      });
+    }));
+  })();
+  </script>
+</body>
+</html>

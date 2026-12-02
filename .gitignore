@@ -1,0 +1,11 @@
+# Raw source material (large); tools/prepare_media.py builds public/ from these.
+real_world_videos/
+slides_content/
+paper_figures/
+libero_videos/
+*.pptx
+/paper.pdf
+/supplementary.pdf
+# Combined PDF, not linked from the page
+public/pdf/all.pdf
+.DS_Store
